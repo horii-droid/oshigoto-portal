@@ -443,6 +443,7 @@ const TRENDS = [
     file: 'files/trend-2026-12-21.pdf',
     filename: 'キャリア教育の最新トレンドと現場_261221.pdf',
     pages: ['pages/trend-2026-12-21-01.jpg', 'pages/trend-2026-12-21-02.jpg', 'pages/trend-2026-12-21-03.jpg'], portrait: true,
+    slide: { file: 'files/trend-2026-12-21-slide.pdf', filename: 'キャリア教育の最新トレンドと現場_261221（スライド）.pdf', pages: ['pages/trend-2026-12-21-slide-01.jpg', 'pages/trend-2026-12-21-slide-02.jpg', 'pages/trend-2026-12-21-slide-03.jpg', 'pages/trend-2026-12-21-slide-04.jpg', 'pages/trend-2026-12-21-slide-05.jpg', 'pages/trend-2026-12-21-slide-06.jpg', 'pages/trend-2026-12-21-slide-07.jpg', 'pages/trend-2026-12-21-slide-08.jpg', 'pages/trend-2026-12-21-slide-09.jpg', 'pages/trend-2026-12-21-slide-10.jpg', 'pages/trend-2026-12-21-slide-11.jpg'] },
     topics: [
       ['高校生探究の「わくわく／もやもや」発信イベント「Fo-LAB」の開催', '一般社団法人Foraによる高校生探究学習成果発表会「Fo-LAB」が12月19日〜20日に都内で開催され、「わくわく」「もやもや」の2部門で生徒が探究の成果を発信するなど、完成された成功事例だけでなく疑問や違和感を起点に社会とつながる発表の枠組みが定着しつつあることを受け、お仕事ノート・ブックのまとめ欄を「立派な結論や志望宣言」にせず「まだモヤモヤしている疑問」「もっと確かめたいこと」を書き残すスペースにし、企業紹介ページにも「社員が今まさに悩んでいる・試行錯誤しているテーマ」を添えて、児童生徒が気負わず自分の問いを重ねられる誌面にする'],
       ['経産省「未来の教室」実証事業に見る地域・企業協働の進路探究と「出前授業で終わらせない」引き継ぎ設計', '経済産業省の令和8年度「未来の教室」実証事業の一環として、2040年の人材需給ギャップを見据え地域と産業・企業の現場課題から未来を描く進路探究学習の取り組みが公表され、「出前授業で終わらせない」ための教員・企業・教材側の役割分担や次年度への引き継ぎ設計が現場の関心事となっていることを受け、地域企業ページに「その企業が担う生活インフラ・産業の役割」とあわせて「次の学年や別の単元へ引き継げるメモ欄（地域で気になった看板・施設・ニュース）」を配置し、企業側の企画担当者からも「現場のリアルな課題」と「児童生徒に問いかけたい1文」をセットで回収するフォーマットを用意して、単発で終わらない教材にしつつ編集・調整の工数を抑える'],
@@ -1326,7 +1327,9 @@ function renderTrends() {
         el('ul', { class: 'topics' }, t.topics.map(([h, p]) => el('li', {}, h, el('span', {}, p)))),
         el('div', { class: 'actions' },
           el('button', { class: 'btn ghost', onclick: () => openViewer(t.id) }, '全文を見る'),
-          el('button', { class: 'btn dl', onclick: () => download(t) }, 'ダウンロード')))));
+          el('button', { class: 'btn dl', onclick: () => download(t) }, 'ダウンロード'),
+          t.slide ? el('button', { class: 'btn ghost', onclick: () => openViewer(t.id, 'slide') }, 'スライド版を見る') : null,
+          t.slide ? el('button', { class: 'btn dl', onclick: () => download(slideDoc(t)) }, 'スライド版をダウンロード') : null))));
   });
   syncDl();
 }
@@ -1341,9 +1344,14 @@ document.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('clic
 // ビューア
 const viewer = $('#viewer');
 let current = null;
-function openViewer(id) {
-  const d = DOCS.find((x) => x.id === id) || TRENDS.find((x) => x.id === id) || VISITS.find((x) => x.id === id) || ASSETS.find((x) => x.id === id) || AREA_DOCS.find((x) => x.id === id) || SCHED_DOCS.find((x) => x.id === id) || HEARING_DOCS.find((x) => x.id === id) || CASES.find((x) => x.id === id);
+// トレンド便のスライド版（slide がある号だけ）を、ビューア・ダウンロード用の形にする
+function slideDoc(t) {
+  return { ...t, ...t.slide, title: `${t.title}（スライド版）`, portrait: false };
+}
+function openViewer(id, variant) {
+  let d = DOCS.find((x) => x.id === id) || TRENDS.find((x) => x.id === id) || VISITS.find((x) => x.id === id) || ASSETS.find((x) => x.id === id) || AREA_DOCS.find((x) => x.id === id) || SCHED_DOCS.find((x) => x.id === id) || HEARING_DOCS.find((x) => x.id === id) || CASES.find((x) => x.id === id);
   if (!d) return;
+  if (variant === 'slide' && d.slide) d = slideDoc(d);
   current = d;
   $('#v-title').textContent = d.title;
   const body = $('#v-body');
